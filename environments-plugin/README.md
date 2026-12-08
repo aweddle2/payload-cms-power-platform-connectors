@@ -76,7 +76,7 @@ pac connector create \
   --api-definition-file apiDefinition.swagger.json \
   --api-properties-file apiProperties.json \
   --script-file script.csx \
-  --icon-file PayloadIcon.png
+  --icon-file ../PayloadIcon.png
 ```
 
 When creating a connection:

@@ -1,0 +1,52 @@
+{
+  "properties": {
+    "connectionParameters": {
+      "baseUrl": {
+        "type": "string",
+        "uiDefinition": {
+          "displayName": "Payload API URL",
+          "description": "The Payload site's origin followed by its API route, with no trailing slash.",
+          "tooltip": "e.g. https://cms.example.com/api",
+          "constraints": {
+            "tabIndex": 1,
+            "required": "true"
+          }
+        }
+      },
+      "apiKey": {
+        "type": "securestring",
+        "uiDefinition": {
+          "displayName": "API Key",
+          "description": "A Payload API key generated from a user with API key authentication enabled.",
+          "tooltip": "The raw API key — the connector adds the Bearer prefix for you",
+          "constraints": {
+            "tabIndex": 2,
+            "clearText": false,
+            "required": "true"
+          }
+        }
+      }
+    },
+    "iconBrandColor": "#FFFFFF",
+    "capabilities": [],
+    "policyTemplateInstances": [
+      {
+        "templateId": "dynamichosturl",
+        "title": "Set host URL from connection",
+        "parameters": {
+          "x-ms-apimTemplateParameter.urlTemplate": "@connectionParameters('baseUrl')"
+        }
+      },
+      {
+        "templateId": "setheader",
+        "title": "Set Authorization header",
+        "parameters": {
+          "x-ms-apimTemplateParameter.name": "Authorization",
+          "x-ms-apimTemplateParameter.value": "Bearer @connectionParameters('apiKey')",
+          "x-ms-apimTemplateParameter.existsAction": "override",
+          "x-ms-apimTemplate-policySection": "Request"
+        }
+      }
+    ]
+  }
+}

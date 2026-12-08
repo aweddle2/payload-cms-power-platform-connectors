@@ -1,19 +1,20 @@
-# Payload CMS: Power Platform custom connectors
+# Payload CMS: Power Platform integrations
 
-Custom connectors for Microsoft Power Automate and Power Apps that integrate
-with [Payload CMS](https://payloadcms.com) plugins.
+Connectors and integrations for Microsoft Power Platform that work with
+[Payload CMS](https://payloadcms.com) plugins.
 
-## Connectors
+## Integrations
 
-| Connector | Plugin | Description |
+| Folder | Plugin | Description |
 |---|---|---|
-| [environments-plugin](environments-plugin/) | [`@payloadcms/plugin-environments`](https://www.npmjs.com/package/@payloadcms/plugin-environments) | Sync documents between Payload environments from a Power Automate flow |
+| [environments-plugin](environments-plugin/) | [`@payloadcms/plugin-environments`](https://www.npmjs.com/package/@payloadcms/plugin-environments) | Custom connector to sync documents between Payload environments from a Power Automate flow |
+| [mcp-plugin](mcp-plugin/) | [`@payloadcms/plugin-mcp`](https://www.npmjs.com/package/@payloadcms/plugin-mcp) | Connect a Payload MCP server to a Copilot Studio agent |
 
 ## Getting started
 
-Each connector folder contains the files needed to import it into Power Platform
-with the `pac` CLI. See the connector's own README for setup and usage
-instructions.
+Each folder contains a README with setup and usage instructions. The
+environments-plugin uses the `pac` CLI to import a custom connector; the
+mcp-plugin connects directly via Copilot Studio's MCP onboarding wizard.
 
 You will need the **Power Platform CLI** installed. On macOS or Linux:
 

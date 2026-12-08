@@ -1,0 +1,38 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Payload CMS MCP",
+    "description": "Connects a Copilot Studio agent to a Payload CMS site running @payloadcms/plugin-mcp. The agent discovers collections, reads and writes documents, and calls custom tools through the MCP protocol.",
+    "version": "1.0.0"
+  },
+  "host": "payload.example.invalid",
+  "basePath": "/",
+  "schemes": [
+    "https"
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/mcp": {
+      "post": {
+        "operationId": "McpStreamableHttp",
+        "summary": "MCP Streamable HTTP",
+        "description": "Accepts MCP JSON-RPC 2.0 requests over Streamable HTTP.",
+        "x-ms-agentic-protocol": "mcp-streamable-1.0",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "MCP response",
+            "schema": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    }
+  }
+}
