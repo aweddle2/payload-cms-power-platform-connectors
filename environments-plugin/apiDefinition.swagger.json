@@ -1,0 +1,221 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Payload CMS Environments",
+    "description": "This is a Custom Connector for the Payload CMS Environments Plugin.  It uses the standard Payload CMS Login API to get an access token, and then the environment-sync endpoints to instigate a sync of one or all docs. The login happens inside each action, using the email and password saved on the connection.  The plugin does not support OAuth2 Login, must be a username / password stored in Payload CMS.",
+    "version": "1.0.0"
+  },
+  "host": "payload.example.invalid",
+  "basePath": "/",
+  "schemes": [
+    "https"
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/environment-sync/start-single-doc-sync": {
+      "post": {
+        "operationId": "PublishDocument",
+        "summary": "Sync single document",
+        "description": "Pushes one document from the environment this connection points at to the destination environment. Runs within the request: success means the destination has the document.",
+        "x-ms-visibility": "important",
+        "parameters": [
+          {
+            "$ref": "#/parameters/AuthCollection"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "required": [
+                "collectionSlug",
+                "docID",
+                "destinationEnvironment",
+                "syncAllRelatedDocuments",
+                "syncAllVersions",
+                "syncJoins"
+              ],
+              "properties": {
+                "collectionSlug": {
+                  "type": "string",
+                  "x-ms-summary": "Collection",
+                  "description": "Slug of the document's collection, e.g. pages."
+                },
+                "docID": {
+                  "type": "string",
+                  "x-ms-summary": "Document ID",
+                  "description": "The document's ID on the source environment. The destination stores it under the same ID."
+                },
+                "destinationEnvironment": {
+                  "type": "string",
+                  "x-ms-summary": "Destination environment",
+                  "description": "Environment name as configured in the plugin's 'environments' option."
+                },
+                "syncAllRelatedDocuments": {
+                  "type": "boolean",
+                  "default": true,
+                  "x-ms-summary": "Include related documents",
+                  "description": "Also push documents this one links to through relationship and upload fields. These overwrite the destination's copies."
+                },
+                "syncAllVersions": {
+                  "type": "boolean",
+                  "default": false,
+                  "x-ms-summary": "Include all versions",
+                  "description": "Push the full version history. The latest version is always sent for draft-enabled collections."
+                },
+                "syncJoins": {
+                  "type": "boolean",
+                  "default": true,
+                  "x-ms-summary": "Include joins",
+                  "description": "Follow join fields as well."
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Pushed",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "success": {
+                  "type": "boolean",
+                  "x-ms-summary": "Success"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Refused by the plugin's access or canSync check, or the collection is not synced"
+          },
+          "404": {
+            "description": "Destination environment or document not found"
+          },
+          "500": {
+            "description": "The destination environment returned an error (its text is in the body)"
+          },
+          "401": {
+            "description": "Payload refused the connection's email and password"
+          }
+        }
+      }
+    },
+    "/environment-sync/create-snapshot": {
+      "post": {
+        "operationId": "PublishAll",
+        "summary": "Sync all content",
+        "description": "Starts a full sync from the source environment to the destination. REPLACES all synced content on the destination. Runs in the background: the response carries the sync ID.",
+        "x-ms-visibility": "important",
+        "parameters": [
+          {
+            "$ref": "#/parameters/AuthCollection"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "required": [
+                "environmentSlug",
+                "scheduleSync"
+              ],
+              "properties": {
+                "environmentSlug": {
+                  "type": "string",
+                  "x-ms-summary": "Source environment",
+                  "description": "Environment the content comes from, as named in the plugin's 'environments' option."
+                },
+                "scheduleSync": {
+                  "type": "object",
+                  "required": [
+                    "destinationEnvironment"
+                  ],
+                  "properties": {
+                    "destinationEnvironment": {
+                      "type": "string",
+                      "x-ms-summary": "Destination environment",
+                      "description": "Environment that receives the content, as named in the plugin's 'environments' option."
+                    },
+                    "waitUntil": {
+                      "type": "string",
+                      "format": "date-time",
+                      "x-ms-summary": "Run at (optional)",
+                      "description": "ISO 8601 date-time to schedule the sync. Leave empty to start now."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sync queued",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "jobID": {
+                  "x-ms-summary": "Job ID"
+                },
+                "scheduleSync": {
+                  "type": "object",
+                  "properties": {
+                    "destinationEnvironment": {
+                      "type": "string",
+                      "x-ms-summary": "Destination environment"
+                    },
+                    "snapshotId": {
+                      "x-ms-summary": "Snapshot ID"
+                    },
+                    "syncId": {
+                      "x-ms-summary": "Sync ID"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Unknown environment"
+          },
+          "403": {
+            "description": "Refused by the plugin's access or canSync check"
+          },
+          "401": {
+            "description": "Payload refused the connection's email and password"
+          }
+        }
+      }
+    }
+  },
+  "parameters": {
+    "AuthCollection": {
+      "name": "X-Payload-Auth-Collection",
+      "in": "header",
+      "required": true,
+      "type": "string",
+      "default": "users",
+      "x-ms-visibility": "internal",
+      "x-ms-summary": "Auth collection",
+      "description": "Slug of the Payload auth collection the connection's user signs in to. Read and removed by the connector's custom code; change the default here if your site does not use 'users'."
+    }
+  },
+  "securityDefinitions": {
+    "basic_auth": {
+      "type": "basic"
+    }
+  },
+  "security": [
+    {
+      "basic_auth": []
+    }
+  ]
+}

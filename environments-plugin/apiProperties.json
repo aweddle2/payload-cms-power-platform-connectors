@@ -1,0 +1,56 @@
+{
+  "properties": {
+    "connectionParameters": {
+      "baseUrl": {
+        "type": "string",
+        "uiDefinition": {
+          "displayName": "Payload API URL",
+          "description": "The Payload site's origin followed by its API route, with no trailing slash. One connection per environment.",
+          "tooltip": "e.g. https://cms.example.com/api",
+          "constraints": {
+            "tabIndex": 1,
+            "required": "true"
+          }
+        }
+      },
+      "username": {
+        "type": "securestring",
+        "uiDefinition": {
+          "displayName": "Email",
+          "description": "Email of the Payload user the actions sign in as.",
+          "tooltip": "A user the plugin's access and canSync options allow",
+          "constraints": {
+            "tabIndex": 2,
+            "clearText": true,
+            "required": "true"
+          }
+        }
+      },
+      "password": {
+        "type": "securestring",
+        "uiDefinition": {
+          "displayName": "Password",
+          "description": "The user's Payload password.",
+          "tooltip": "Payload password, not an SSO sign-in",
+          "constraints": {
+            "tabIndex": 3,
+            "clearText": false,
+            "required": "true"
+          }
+        }
+      }
+    },
+    "iconBrandColor": "#FFFFFF",
+    "capabilities": [],
+    "scriptOperations": ["PublishDocument", "PublishAll"],
+    "policyTemplateInstances": [
+      {
+        "templateId": "dynamichosturl",
+        "title": "Set host URL from connection",
+        "parameters": {
+          "x-ms-apimTemplateParameter.urlTemplate": "@connectionParameters('baseUrl')"
+        }
+      }
+    ]
+  }
+}
